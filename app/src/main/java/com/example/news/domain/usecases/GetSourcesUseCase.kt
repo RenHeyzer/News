@@ -6,5 +6,5 @@ import javax.inject.Inject
 class GetSourcesUseCase @Inject constructor(
     private val repository: SourcesRepository
 ) {
-    fun execute(page: Int) = repository.getSources(page)
+    fun execute() = repository.getSources()
 }

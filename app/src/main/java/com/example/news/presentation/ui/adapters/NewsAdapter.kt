@@ -3,24 +3,19 @@ package com.example.news.presentation.ui.adapters
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
-import androidx.recyclerview.widget.ListAdapter
+import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.news.base.BaseDiffUtilCallback
-import com.example.news.base.BaseLoading
+import com.example.news.common.extensions.dateFormatter
+import com.example.news.common.extensions.loadImage
 import com.example.news.databinding.ItemEverythingBinding
 import com.example.news.databinding.ItemLoadingBinding
 import com.example.news.domain.models.Everything
-import com.example.news.common.constants.Constants.ITEM
-import com.example.news.common.constants.Constants.LOADING
-import com.example.news.common.extensions.dateFormatter
-import com.example.news.common.extensions.loadImage
 
 class NewsAdapter :
-    ListAdapter<Everything, RecyclerView.ViewHolder>(
-        BaseDiffUtilCallback<Everything>()
-    ), BaseLoading {
-
-    private var isLoading = false
+    PagingDataAdapter<Everything, NewsAdapter.NewsViewHolder>(
+        BaseDiffUtilCallback()
+    ) {
 
     class NewsViewHolder(
         private val itemBinding: ItemEverythingBinding
@@ -47,58 +42,13 @@ class NewsAdapter :
         }
     }
 
-    class LoadingViewHolder(
-        private val itemBinding: ItemLoadingBinding
-    ) :
-        RecyclerView.ViewHolder(itemBinding.root) {
-        fun onLoad() {
-            itemBinding.swipeLoading.isVisible = true
-        }
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NewsViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-
-        return if (viewType == ITEM) {
-            NewsViewHolder(ItemEverythingBinding.inflate(inflater, parent, false))
-        } else {
-            LoadingViewHolder(ItemLoadingBinding.inflate(inflater, parent, false))
-        }
+        val binding = ItemEverythingBinding.inflate(inflater, parent, false)
+        return NewsViewHolder(binding)
     }
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-
-        when (getItemViewType(position)) {
-            ITEM -> {
-                val viewHolder: NewsViewHolder = holder as NewsViewHolder
-                viewHolder.onBind(getItem(position))
-            }
-            LOADING -> {
-                val loadingViewHolder: LoadingViewHolder = holder as LoadingViewHolder
-                loadingViewHolder.onLoad()
-            }
-        }
+    override fun onBindViewHolder(holder: NewsViewHolder, position: Int) {
+        getItem(position)?.let { holder.onBind(it) }
     }
-
-    override fun getItemId(position: Int): Long {
-        return position.toLong()
-    }
-
-    override fun getItemViewType(position: Int): Int {
-        return if (position == currentList.size - 1 && isLoading) {
-            LOADING
-        } else {
-            ITEM
-        }
-    }
-
-    override fun hideProgressBar() {
-        isLoading = false
-    }
-
-    override fun showProgressBar() {
-        isLoading = true
-    }
-
 }

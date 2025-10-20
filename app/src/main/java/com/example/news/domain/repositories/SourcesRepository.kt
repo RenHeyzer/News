@@ -5,5 +5,5 @@ import com.example.news.domain.models.Sources
 import kotlinx.coroutines.flow.Flow
 
 interface SourcesRepository {
-    fun getSources(page: Int): Flow<Resource<List<Sources>?>>
+    fun getSources(): Flow<Resource<List<Sources>?>>
 }

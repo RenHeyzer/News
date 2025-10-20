@@ -10,21 +10,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class SourcesViewModel
-@Inject constructor(private val getSourcesUseCase: GetSourcesUseCase) :
-    BaseViewModel() {
+class SourcesViewModel @Inject constructor(
+    private val getSourcesUseCase: GetSourcesUseCase
+) : BaseViewModel() {
 
-    var page = 2
     private val _sourcesState = MutableLiveData<UIState<List<Sources>?>>()
     val sourcesState: LiveData<UIState<List<Sources>?>> = _sourcesState
 
     init {
-        getSources(1)
-    }
-
-    fun getSources(page: Int) {
         subscribeTo(_sourcesState) {
-            getSourcesUseCase.execute(page)
+            getSourcesUseCase.execute()
         }
     }
 }

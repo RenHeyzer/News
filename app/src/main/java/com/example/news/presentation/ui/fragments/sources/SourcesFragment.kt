@@ -6,11 +6,9 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.news.base.BaseFragment
 import com.example.news.databinding.FragmentSourcesBinding
-import com.example.news.domain.models.Sources
 import com.example.news.presentation.state.UIState
 import com.example.news.presentation.ui.activity.MainActivity
 import com.example.news.presentation.ui.adapters.SourcesAdapter
-import com.example.news.common.extensions.scrollPagination
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -19,13 +17,11 @@ class SourcesFragment :
 
     override val viewModel: SourcesViewModel by viewModels()
     private val mAdapter = SourcesAdapter()
-    private lateinit var sourcesList: ArrayList<Sources>
 
     override fun setupRecyclers() {
         binding.apply {
             sourcesRecycler.layoutManager = LinearLayoutManager(requireContext())
             sourcesRecycler.adapter = mAdapter
-            sourcesRecycler.scrollPagination { viewModel.getSources(viewModel.page++) }
         }
     }
 
@@ -44,18 +40,16 @@ class SourcesFragment :
             binding.loaderSources.isVisible = it is UIState.Loading
             when (it) {
                 is UIState.Loading -> {
-                    mAdapter.showProgressBar()
+                    Log.e("loading", "loading")
                 }
+
                 is UIState.Error -> {
-                    Log.e("anime", it.error)
-                    mAdapter.hideProgressBar()
+                    Log.e("error", it.error)
                 }
+
                 is UIState.Success -> {
-                    mAdapter.hideProgressBar()
-                    sourcesList = ArrayList(mAdapter.currentList)
                     it.data?.let { sources ->
-                        sourcesList.addAll(sources)
-                        mAdapter.submitList(sourcesList)
+                        mAdapter.submitList(sources)
                     }
                 }
             }

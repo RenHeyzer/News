@@ -7,14 +7,13 @@ import com.example.news.data.network.dtos.toSources
 import com.example.news.domain.repositories.SourcesRepository
 import javax.inject.Inject
 
-class SourcesRepositoryImpl
-@Inject constructor(private val apiService: SourcesApiService) :
-    BaseRepository(), SourcesRepository {
+class SourcesRepositoryImpl @Inject constructor(
+    private val apiService: SourcesApiService
+) : BaseRepository(), SourcesRepository {
 
-    override fun getSources(page: Int) = doRequest {
-        apiService.getSources(page).toResponse().sources?.map {
+    override fun getSources() = doRequest {
+        apiService.getSources().toResponse().sources?.map {
             it.toSources()
         }
     }
-
 }

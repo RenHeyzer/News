@@ -6,5 +6,5 @@ import javax.inject.Inject
 class GetTopHeadlinesUseCase @Inject constructor(
     private val repository: TopHeadlinesRepository
 ) {
-    fun execute(page: Int) = repository.getTopHeadlines(page)
+    fun execute() = repository.getTopHeadlines()
 }

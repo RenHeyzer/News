@@ -7,5 +7,5 @@ class GetEverythingUseCase @Inject constructor(
     private val repository: EverythingRepository
 ) {
 
-    fun execute(page: Int) = repository.getEverything(page)
+    fun execute() = repository.getEverything()
 }

@@ -1,17 +1,13 @@
 package com.example.news.presentation.ui.fragments.everything
 
-import android.util.Log
-import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.lifecycle.lifecycleScope
 import com.example.news.base.BaseFragment
 import com.example.news.databinding.FragmentEverythingBinding
-import com.example.news.domain.models.Everything
-import com.example.news.presentation.state.UIState
 import com.example.news.presentation.ui.activity.MainActivity
 import com.example.news.presentation.ui.adapters.NewsAdapter
-import com.example.news.common.extensions.scrollPagination
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class EverythingFragment :
@@ -19,15 +15,9 @@ class EverythingFragment :
 
     override val viewModel: EverythingViewModel by viewModels()
     private val mAdapter = NewsAdapter()
-    private lateinit var newsList: ArrayList<Everything>
 
     override fun setupRecyclers() {
-        binding.apply {
-            val linear = LinearLayoutManager(requireContext())
-            everythingRecycler.layoutManager = linear
-            everythingRecycler.adapter = mAdapter
-            everythingRecycler.scrollPagination { viewModel.getEverything(viewModel.page++) }
-        }
+        binding.everythingRecycler.adapter = mAdapter
     }
 
     override fun setupObservers() {
@@ -41,26 +31,10 @@ class EverythingFragment :
     }
 
     private fun subscribeToEverything() {
-        viewModel.newsState.observe(viewLifecycleOwner, {
-            binding.loaderEverything.isVisible = it is UIState.Loading
-
-            when (it) {
-                is UIState.Loading -> {
-                    mAdapter.showProgressBar()
-                }
-                is UIState.Error -> {
-                    Log.e("anime", it.error)
-                    mAdapter.hideProgressBar()
-                }
-                is UIState.Success -> {
-                    mAdapter.hideProgressBar()
-                    newsList = ArrayList(mAdapter.currentList)
-                    it.data?.let { it1 ->
-                        newsList.addAll(it1)
-                        mAdapter.submitList(newsList)
-                    }
-                }
+        viewModel.newsState.observe(viewLifecycleOwner) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                mAdapter.submitData(it)
             }
-        })
+        }
     }
 }
